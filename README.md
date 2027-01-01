@@ -25,7 +25,8 @@ A small local database is made in `./data`. To use Postgres, copy `.env.example`
 ## Put it online
 
 1. Create a Postgres database, such as a free Neon one, and copy its pooled address (it has `-pooler` in it).
-2. Import this repository in Vercel and set `DATABASE_URL` to that address. It is the only setting. The tables are made the
+2. Import this repository in Vercel and set `DATABASE_URL` to that address. It is the only setting. If it is added after the
+   first deploy, or by connecting a Neon database in Vercel, **redeploy**. Until then, every form fails. The tables are made the
    first time someone uses the database, for example by creating an account.
 3. Create your own account on the site. Then open the team area for it. In Neon's SQL Editor, which works on a phone, run:
 
