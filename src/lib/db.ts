@@ -37,6 +37,9 @@ async function open(): Promise<Db> {
     const { Pool } = await import("pg");
     const { drizzle } = await import("drizzle-orm/node-postgres");
     db = drizzle(new Pool({ connectionString: url, max: 3, idleTimeoutMillis: 10_000 }), { schema }) as unknown as Db;
+  } else if (process.env.VERCEL) {
+    // Vercel can't keep a local database. Settings reach a deployment only when it is made, so a new one needs a redeploy.
+    throw new Error("DATABASE_URL is not set for this deployment. Connect the database to this project in Vercel, then redeploy.");
   } else {
     const { PGlite } = await import("@electric-sql/pglite");
     const { drizzle } = await import("drizzle-orm/pglite");

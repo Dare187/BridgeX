@@ -1,5 +1,6 @@
 import { actions, FormProblem, sweep } from "@/lib/actions";
 import { getUser, leaveFlash, localPath } from "@/lib/session";
+import { sorryPage } from "@/lib/sorry";
 
 const go = (to: string) => new Response(null, { status: 303, headers: { Location: to } });
 
@@ -17,8 +18,20 @@ export async function POST(request: Request, { params }: { params: Promise<{ act
   const action = Object.hasOwn(actions, name) ? actions[name] : null;
   if (!action) return new Response("Not found", { status: 404 });
 
-  const form = await request.formData();
-  const page = localPath(form.get("page") as string | null, "/today");
+  let page = "/";
+  try {
+    const form = await request.formData();
+    page = localPath(form.get("page") as string | null, "/today");
+    return await handle(name, action, form, page);
+  } catch (e) {
+    // A failed query's own message lists what the person typed. Log the reason under it instead, and never the form.
+    const why = e instanceof Error && e.cause instanceof Error ? e.cause : e;
+    console.error(`The form "${name}" failed: ${why instanceof Error ? (why.stack ?? why.message) : "unknown reason"}`);
+    return sorryPage(page, request.headers.get("cookie"));
+  }
+}
+
+async function handle(name: string, action: (typeof actions)[string], form: FormData, page: string): Promise<Response> {
   const user = await getUser();
   if (action.who !== "anyone" && !user) return go(`/signin?next=${encodeURIComponent(page)}`);
   if (action.who === "team" && !user?.team) return new Response("Not found", { status: 404 });
