@@ -24,12 +24,18 @@ A small local database is made in `./data`. To use Postgres, copy `.env.example`
 
 ## Put it online
 
-1. Create a Postgres database, such as a free Neon one, and copy its pooled address.
-2. Import this repository in Vercel and set `DATABASE_URL`. Tables are made on the first visit.
-3. Create your own account on the site. Then, on your computer, with `DATABASE_URL` set:
-   - `npm run make-team -- you@example.com` opens the team area for that account.
-   - `npm run reset-link -- them@example.com https://your-address` makes a link for someone who forgot their password.
-     BridgeX doesn't send email yet.
+1. Create a Postgres database, such as a free Neon one, and copy its pooled address (it has `-pooler` in it).
+2. Import this repository in Vercel and set `DATABASE_URL` to that address. It is the only setting. The tables are made the
+   first time someone uses the database, for example by creating an account.
+3. Create your own account on the site. Then open the team area for it. In Neon's SQL Editor, which works on a phone, run:
+
+   ```sql
+   UPDATE users SET team = true WHERE email = 'you@example.com' RETURNING name, email, team;
+   ```
+
+   Use small letters for the email. On a computer, `npm run make-team -- you@example.com` does the same.
+4. BridgeX doesn't send email yet. When someone forgets their password, run
+   `npm run reset-link -- them@example.com https://your-address` on a computer, with `DATABASE_URL` set.
 
 ## Checks
 
